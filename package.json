@@ -1,0 +1,25 @@
+{
+  "name": "realtime-trading-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c magenta,cyan \"npm run dev -w @rt/server\" \"npm run dev -w @rt/web\"",
+    "dev:server": "npm run dev -w @rt/server",
+    "dev:web": "npm run dev -w @rt/web",
+    "build": "npm run build -w @rt/web",
+    "start": "concurrently -k -n server,web -c magenta,cyan \"npm run start -w @rt/server\" \"npm run start -w @rt/web\"",
+    "start:server": "npm run start -w @rt/server",
+    "lint": "npm run lint -w @rt/web",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
