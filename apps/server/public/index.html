@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>کنترل شبیه‌ساز </title>
+    <link
+      href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0b1120;
+        --panel: #111a2e;
+        --panel-2: #16223c;
+        --border: #23324f;
+        --text: #e6edf7;
+        --muted: #8ea0be;
+        --accent: #34d399;
+        --up: #22c55e;
+        --down: #ef4444;
+        --amber: #f59e0b;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: radial-gradient(1200px 600px at 80% -10%, #16223c 0%, var(--bg) 55%);
+        color: var(--text);
+        font-family: Vazirmatn, system-ui, sans-serif;
+        min-height: 100vh;
+        padding: 28px clamp(16px, 4vw, 56px);
+      }
+      header { margin-bottom: 22px; }
+      h1 { font-size: 22px; margin: 0 0 6px; font-weight: 700; }
+      .sub { color: var(--muted); font-size: 13px; }
+      .stats {
+        display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 26px;
+      }
+      .stat {
+        background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+        padding: 10px 14px; min-width: 120px;
+      }
+      .stat b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+      .stat span { color: var(--muted); font-size: 12px; }
+      .grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px;
+      }
+      .channel {
+        background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+      }
+      .channel > h2 {
+        font-size: 16px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px;
+      }
+      .channel .rows { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+      .action {
+        background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
+        padding: 12px; margin-bottom: 12px;
+      }
+      .action:last-child { margin-bottom: 0; }
+      .action-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+      .action-head .title { font-weight: 600; font-size: 14px; }
+      .action.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.25); }
+      .field { margin-top: 10px; }
+      .field label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+      .field label b { color: var(--text); font-variant-numeric: tabular-nums; }
+      input[type='range'] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+      .switch { position: relative; display: inline-block; width: 42px; height: 24px; }
+      .switch input { opacity: 0; width: 0; height: 0; }
+      .slider {
+        position: absolute; inset: 0; background: #33415c; border-radius: 999px; transition: 0.2s;
+      }
+      .slider::before {
+        content: ''; position: absolute; height: 18px; width: 18px; right: 3px; top: 3px;
+        background: #fff; border-radius: 50%; transition: 0.2s;
+      }
+      .switch input:checked + .slider { background: var(--accent); }
+      .switch input:checked + .slider::before { transform: translateX(-18px); }
+      .hint { font-size: 11px; color: var(--muted); }
+      .toolbar { margin: 24px 0 8px; display: flex; gap: 10px; align-items: center; }
+      button.reset {
+        background: transparent; color: var(--amber); border: 1px solid var(--amber);
+        border-radius: 10px; padding: 8px 16px; font-family: inherit; font-size: 13px; cursor: pointer;
+      }
+      button.reset:hover { background: rgba(245, 158, 11, 0.12); }
+      .conn { font-size: 12px; color: var(--muted); }
+      .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--down); margin-left: 6px; }
+      .dot.ok { background: var(--up); }
+      .activity { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-top: 22px; }
+      .activity h2 { font-size: 15px; margin: 0 0 10px; font-weight: 600; }
+      .activity ul { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+      .activity li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 9px; background: var(--panel-2); font-size: 12px; }
+      .activity .type { font-weight: 700; font-size: 11px; padding: 1px 9px; border-radius: 999px; }
+      .type.connect { color: var(--up); background: rgba(34, 197, 94, 0.14); }
+      .type.disconnect { color: var(--down); background: rgba(239, 68, 68, 0.14); }
+      .type.subscribe { color: var(--accent); background: rgba(52, 211, 153, 0.14); }
+      .type.unsubscribe { color: var(--amber); background: rgba(245, 158, 11, 0.14); }
+      .activity .id { color: var(--muted); font-family: ui-monospace, monospace; }
+      .activity .ch { margin-inline-start: auto; }
+      .activity time { color: var(--muted); font-variant-numeric: tabular-nums; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>کنترل شبیه‌ساز  </h1>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><b id="st-conn">۰</b><span>کلاینت متصل</span></div>
+      <div class="stat"><b id="st-trades">۰</b><span>ردیف معاملات</span></div>
+      <div class="stat"><b id="st-orders">۰</b><span>ردیف سفارش‌ها</span></div>
+      <div class="stat"><b id="st-prices">۰</b><span>ردیف قیمت‌ها</span></div>
+      <div class="stat"><b id="st-patches">۰</b><span>patch ارسالی</span></div>
+      <div class="stat"><b id="st-rows">۰</b><span>ردیف ارسالی</span></div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="toolbar">
+      <button class="reset" id="reset">بازنشانی همه (خاموش)</button>
+      <span class="conn"><span class="dot" id="conn-dot"></span><span id="conn-text">در حال اتصال…</span></span>
+    </div>
+
+    <div class="activity">
+      <h2>رویدادهای socket (connect / disconnect / subscribe / unsubscribe)</h2>
+      <ul id="activity-list"></ul>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const CHANNELS = [
+        { key: 'trades', label: 'معاملات' },
+        { key: 'orders', label: 'سفارش‌ها' },
+        { key: 'prices', label: 'قیمت‌ها' },
+      ];
+      const ACTIONS = [
+        { key: 'update', label: 'به‌روزرسانی', hint: 'تغییر مقدار ردیف‌های موجود' },
+        { key: 'add', label: 'افزودن', hint: 'تزریق ردیف‌های جدید' },
+        { key: 'remove', label: 'حذف', hint: 'حذف تصادفی ردیف‌ها' },
+      ];
+      const LIMITS = { interval: { min: 50, max: 10000 }, batch: { min: 1, max: 500 } };
+
+      const fa = (n) => Number(n).toLocaleString('fa-IR');
+      const socket = io('/control', { transports: ['websocket', 'polling'] });
+      const grid = document.getElementById('grid');
+      let built = false;
+
+      function el(id) { return document.getElementById(id); }
+      function inputId(c, a, f) { return `${c}-${a}-${f}`; }
+
+      function build(config) {
+        grid.innerHTML = '';
+        for (const ch of CHANNELS) {
+          const card = document.createElement('div');
+          card.className = 'channel';
+          card.innerHTML = `<h2>${ch.label}</h2><div class="rows" id="rows-${ch.key}"></div>`;
+          for (const ac of ACTIONS) {
+            const box = document.createElement('div');
+            box.className = 'action';
+            box.id = `box-${ch.key}-${ac.key}`;
+            box.innerHTML = `
+              <div class="action-head">
+                <span class="title">${ac.label}</span>
+                <label class="switch">
+                  <input type="checkbox" id="${inputId(ch.key, ac.key, 'enabled')}"
+                         data-channel="${ch.key}" data-action="${ac.key}" data-field="enabled" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="hint">${ac.hint}</div>
+              <div class="field">
+                <label>فاصله <span class="hint">(کمتر = سریع‌تر)</span>
+                  <b><span id="${inputId(ch.key, ac.key, 'intervalMs')}-v"></span> میلی‌ثانیه</b>
+                </label>
+                <input type="range" min="${LIMITS.interval.min}" max="${LIMITS.interval.max}" step="10"
+                       id="${inputId(ch.key, ac.key, 'intervalMs')}"
+                       data-channel="${ch.key}" data-action="${ac.key}" data-field="intervalMs" />
+              </div>
+              <div class="field">
+                <label>تعداد در هر تیک <b><span id="${inputId(ch.key, ac.key, 'batchSize')}-v"></span></b></label>
+                <input type="range" min="${LIMITS.batch.min}" max="${LIMITS.batch.max}" step="1"
+                       id="${inputId(ch.key, ac.key, 'batchSize')}"
+                       data-channel="${ch.key}" data-action="${ac.key}" data-field="batchSize" />
+              </div>`;
+            card.appendChild(box);
+          }
+          grid.appendChild(card);
+        }
+        grid.querySelectorAll('input').forEach((input) => {
+          const evt = input.type === 'checkbox' ? 'change' : 'input';
+          input.addEventListener(evt, onInput);
+        });
+        built = true;
+      }
+
+      let sendTimer = null;
+      function onInput(e) {
+        const { channel, action, field } = e.target.dataset;
+        const value = e.target.type === 'checkbox' ? e.target.checked : Number(e.target.value);
+        if (field !== 'enabled') el(`${inputId(channel, action, field)}-v`).textContent = fa(value);
+        const patch = { channel, action, config: { [field]: value } };
+        if (e.target.type === 'checkbox') {
+          socket.emit('control:set', patch, sync);
+        } else {
+          clearTimeout(sendTimer);
+          sendTimer = setTimeout(() => socket.emit('control:set', patch, sync), 120);
+        }
+      }
+
+      function sync(config) {
+        if (!built) build(config);
+        for (const ch of CHANNELS) {
+          for (const ac of ACTIONS) {
+            const cfg = config[ch.key][ac.key];
+            const enabled = el(inputId(ch.key, ac.key, 'enabled'));
+            const interval = el(inputId(ch.key, ac.key, 'intervalMs'));
+            const batch = el(inputId(ch.key, ac.key, 'batchSize'));
+            if (document.activeElement !== enabled) enabled.checked = cfg.enabled;
+            if (document.activeElement !== interval) {
+              interval.value = cfg.intervalMs;
+              el(`${inputId(ch.key, ac.key, 'intervalMs')}-v`).textContent = fa(cfg.intervalMs);
+            }
+            if (document.activeElement !== batch) {
+              batch.value = cfg.batchSize;
+              el(`${inputId(ch.key, ac.key, 'batchSize')}-v`).textContent = fa(cfg.batchSize);
+            }
+            el(`box-${ch.key}-${ac.key}`).classList.toggle('on', cfg.enabled);
+          }
+        }
+      }
+
+      function renderStats(stats) {
+        el('st-conn').textContent = fa(stats.connections);
+        el('st-trades').textContent = fa(stats.rows.trades);
+        el('st-orders').textContent = fa(stats.rows.orders);
+        el('st-prices').textContent = fa(stats.rows.prices);
+        el('st-patches').textContent = fa(stats.emittedPatches);
+        el('st-rows').textContent = fa(stats.emittedRows);
+        for (const ch of CHANNELS) {
+          const node = el(`rows-${ch.key}`);
+          if (node) node.textContent = `${fa(stats.rows[ch.key])} ردیف`;
+        }
+      }
+
+      function renderActivity(ev) {
+        const list = el('activity-list');
+        const li = document.createElement('li');
+        const ch = ev.channel ? CHANNELS.find((c) => c.key === ev.channel)?.label ?? ev.channel : '';
+        const time = new Date(ev.at).toLocaleTimeString('fa-IR', { hour12: false });
+        li.innerHTML =
+          `<span class="type ${ev.type}">${ev.type}</span>` +
+          `<span class="id">${String(ev.id).slice(0, 6)}</span>` +
+          `<span class="ch">${ch}</span><time>${time}</time>`;
+        list.prepend(li);
+        while (list.children.length > 60) list.lastChild.remove();
+      }
+
+      socket.on('connect', () => {
+        el('conn-dot').classList.add('ok');
+        el('conn-text').textContent = 'متصل';
+      });
+      socket.on('disconnect', () => {
+        el('conn-dot').classList.remove('ok');
+        el('conn-text').textContent = 'قطع شد';
+      });
+      socket.on('control:config', sync);
+      socket.on('control:stats', renderStats);
+      socket.on('control:activity', renderActivity);
+
+      document.getElementById('reset').addEventListener('click', () => {
+        socket.emit('control:reset', sync);
+      });
+    </script>
+  </body>
+</html>
